@@ -2,73 +2,326 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#17212b">
-  <title>MARCANDEE</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>MARCANDEE</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root {
+  --bg:#090d19; --panel:#11182a; --panel2:#172139;
+  --text:#f4f6ff; --muted:#8793ad; --blue:#3988ff;
+  --purple:#9564ff; --cyan:#53d9ff; --gold:#ffc766;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:90px}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+.app{max-width:520px;margin:auto;padding:16px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.logo{font-size:21px;font-weight:900;letter-spacing:2px}
+.logo span{color:var(--cyan)}
+.avatar{width:42px;height:42px;border-radius:15px;background:linear-gradient(135deg,#3988ff,#a15cff);display:grid;place-items:center;font-weight:900}
+.balance{background:linear-gradient(120deg,#172b50,#29204a);border:1px solid #35456b;border-radius:22px;padding:19px;margin-bottom:18px;position:relative;overflow:hidden}
+.balance:after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:#638aff20;right:-40px;top:-60px}
+.small{font-size:12px;color:var(--muted)}
+.money{font-size:31px;font-weight:900;margin:6px 0}
+.money span{color:var(--gold)}
+.balance-bottom{display:flex;justify-content:space-between;align-items:center}
+.pill{background:#ffffff12;padding:7px 11px;border-radius:20px;font-size:12px}
+h2{font-size:19px;margin:22px 0 12px}
+h3{font-size:15px;margin:0 0 7px}
+.hero{padding:20px;border-radius:22px;background:linear-gradient(120deg,#273d78,#542d83 65%,#263d75);margin-bottom:20px;position:relative;overflow:hidden}
+.hero:after{content:"🎁";position:absolute;right:16px;top:20px;font-size:65px;filter:drop-shadow(0 10px 15px #0005)}
+.hero p{font-size:13px;color:#d4d9ff;max-width:65%;line-height:1.5}
+.primary{background:linear-gradient(100deg,var(--blue),var(--purple));padding:12px 17px;border-radius:13px;font-weight:750}
+.secondary{background:#ffffff12;padding:10px 14px;border-radius:12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.tile{background:var(--panel);border:1px solid #202b43;border-radius:18px;padding:15px;text-align:left;min-height:130px;transition:.15s}
+.tile:active,button:active{transform:scale(.97)}
+.tile .emoji{font-size:31px;margin-bottom:12px}
+.tile p{font-size:12px;color:var(--muted);margin:5px 0 0}
+.tile strong{font-size:14px}
+.section{display:none}
+.section.active{display:block}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.item{background:var(--panel);border:1px solid #202b43;border-radius:17px;padding:13px;margin:10px 0;display:flex;align-items:center;gap:12px}
+.item-icon{width:55px;height:55px;border-radius:15px;background:var(--panel2);display:grid;place-items:center;font-size:29px;flex-shrink:0}
+.item-info{flex:1;min-width:0}
+.item-info p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.price{color:var(--gold);font-size:13px;font-weight:800;margin:6px 0}
+.buy{background:#263e70;padding:9px 12px;border-radius:11px;font-size:12px;font-weight:800}
+.buy:disabled{opacity:.45}
+.quest{background:var(--panel);border:1px solid #202b43;border-radius:17px;padding:15px;margin:10px 0}
+.progress{height:6px;background:#28334b;border-radius:9px;margin:12px 0;overflow:hidden}
+.progress div{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));width:0}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#0d1322f2;backdrop-filter:blur(16px);border-top:1px solid #26314a;display:flex;justify-content:center;z-index:5;padding:9px 4px calc(9px + env(safe-area-inset-bottom))}
+.nav-inner{width:100%;max-width:520px;display:flex;justify-content:space-around}
+.nav button{background:none;color:#8490a9;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 8px}
+.nav button span{font-size:20px}
+.nav button.active{color:#69aaff}
+.notice{color:var(--muted);font-size:11px;text-align:center;margin:20px 0}
+.empty{text-align:center;padding:35px 15px;color:var(--muted);background:var(--panel);border-radius:18px}
+.profile-card{background:var(--panel);border-radius:20px;padding:20px;text-align:center}
+.big-avatar{width:75px;height:75px;margin:auto auto 12px;border-radius:25px;background:linear-gradient(135deg,#3988ff,#a15cff);display:grid;place-items:center;font-size:30px}
+.toast{position:fixed;top:18px;left:50%;transform:translate(-50%,-100px);background:#263b61;padding:12px 18px;border-radius:14px;z-index:10;transition:.25s;box-shadow:0 8px 30px #0008;font-size:13px}
+.toast.show{transform:translate(-50%,0)}
+</style>
 </head>
 <body>
-  <div id="app">
-    <header class="topbar">
-      <div class="brand">MARCANDEE</div>
-      <div class="balance">🪙 <span id="coins">600</span></div>
-    </header>
+<div class="toast" id="toast"></div>
+<div class="app">
+  <header class="top">
+    <div class="logo">MAR<span>CANDEE</span></div>
+    <div class="avatar" id="topAvatar">M</div>
+  </header>
 
-    <main>
-      <section class="welcome">
-        <div class="avatar">M</div>
-        <h1>Добро пожаловать!</h1>
-        <p>Твоя виртуальная жизнь начинается здесь.</p>
-        <div class="level">Уровень 1 · Новичок</div>
-      </section>
-
-      <section class="section">
-        <h2>Игровой маркет</h2>
-        <div class="market-grid">
-          <div class="market-card">
-            <div class="gift">🎁</div>
-            <b>Подарки</b>
-            <small>Коллекционные предметы</small>
-          </div>
-          <div class="market-card">
-            <div class="gift">💎</div>
-            <b>NFT</b>
-            <small>Виртуальная коллекция</small>
-          </div>
-          <div class="market-card">
-            <div class="gift">📱</div>
-            <b>+888</b>
-            <small>Игровые номера</small>
-          </div>
-          <div class="market-card">
-            <div class="gift">📦</div>
-            <b>Паки</b>
-            <small>Наборы предметов</small>
-          </div>
+  <main>
+    <section class="section active" id="home">
+      <div class="balance">
+        <div class="small">ТВОЙ ИГРОВОЙ БАЛАНС</div>
+        <div class="money"><span id="coins">600</span> <span>✦</span></div>
+        <div class="balance-bottom">
+          <div class="pill">Уровень <b id="level">1</b></div>
+          <div class="small">MARCANDEE wallet</div>
         </div>
-      </section>
+      </div>
+      <div class="hero">
+        <div class="small">МИР MARCANDEE</div>
+        <h2 style="margin:8px 0">Твоя история начинается здесь</h2>
+        <p>Собирай подарки, открывай паки и развивай свой профиль.</p>
+        <button class="primary" onclick="go('market')">Открыть маркет</button>
+      </div>
+      <h2>Разделы</h2>
+      <div class="grid">
+        <button class="tile" onclick="go('gifts')"><div class="emoji">🎁</div><strong>Подарки</strong><p>Коллекционные предметы</p></button>
+        <button class="tile" onclick="go('packs')"><div class="emoji">💎</div><strong>Паки</strong><p>Открывай наборы</p></button>
+        <button class="tile" onclick="go('market')"><div class="emoji">🛍️</div><strong>Маркет</strong><p>Игровой каталог</p></button>
+        <button class="tile" onclick="go('quests')"><div class="emoji">⚡</div><strong>Задания</strong><p>Получай игровые монеты</p></button>
+      </div>
+      <h2>Последние события</h2>
+      <div id="recent" class="empty">Пока событий нет. Начни с первого задания!</div>
+    </section>
 
-      <section class="section">
-        <h2>Ежедневное задание</h2>
-        <div class="quest">
-          <div>
-            <b>Первый визит</b>
-            <small>Зайди в MARCANDEE</small>
-          </div>
-          <span>+50 🪙</span>
+    <section class="section" id="gifts">
+      <h2>🎁 Подарки</h2>
+      <div class="small">Покупай виртуальные подарки и собирай коллекцию.</div>
+      <div id="giftList"></div>
+    </section>
+
+    <section class="section" id="packs">
+      <h2>💎 Паки</h2>
+      <div class="small">В каждом паке — случайный игровой предмет.</div>
+      <div id="packList"></div>
+    </section>
+
+    <section class="section" id="market">
+      <h2>🛍️ Маркет</h2>
+      <div class="small">Виртуальные товары внутри симулятора.</div>
+      <div id="marketList"></div>
+    </section>
+
+    <section class="section" id="quests">
+      <h2>⚡ Задания</h2>
+      <div class="small">Выполняй игровые задания и забирай награды.</div>
+      <div id="questList"></div>
+    </section>
+
+    <section class="section" id="inventory">
+      <h2>🎒 Коллекция</h2>
+      <div id="inventoryList"></div>
+    </section>
+
+    <section class="section" id="profile">
+      <h2>👤 Профиль</h2>
+      <div class="profile-card">
+        <div class="big-avatar">M</div>
+        <h2 style="margin:5px 0" id="profileName">Игрок MARCANDEE</h2>
+        <div class="small">Участник симулятора</div>
+        <div class="grid" style="margin-top:20px">
+          <div class="tile"><div class="small">Уровень</div><h2 id="profileLevel">1</h2></div>
+          <div class="tile"><div class="small">Предметов</div><h2 id="itemCount">0</h2></div>
         </div>
-      </section>
-    </main>
+      </div>
+      <h2>Настройки</h2>
+      <button class="secondary" style="width:100%" onclick="changeName()">Изменить имя</button>
+      <button class="secondary" style="width:100%;margin-top:10px" onclick="resetGame()">Сбросить прогресс</button>
+    </section>
+  </main>
+  <div class="notice">MARCANDEE — игровой симулятор. Валюта и предметы виртуальные.</div>
+</div>
 
-    <nav class="bottom-nav">
-      <button class="active">⌂<small>Главная</small></button>
-      <button>🎁<small>Маркет</small></button>
-      <button>⚡<small>Задания</small></button>
-      <button>👤<small>Профиль</small></button>
-    </nav>
-    <footer>Симулятор. Все предметы и валюты игровые.</footer>
+<nav class="nav">
+  <div class="nav-inner">
+    <button class="active" data-page="home" onclick="go('home')"><span>⌂</span>Главная</button>
+    <button data-page="market" onclick="go('market')"><span>▦</span>Маркет</button>
+    <button data-page="quests" onclick="go('quests')"><span>⚡</span>Задания</button>
+    <button data-page="inventory" onclick="go('inventory')"><span>🎒</span>Коллекция</button>
+    <button data-page="profile" onclick="go('profile')"><span>◉</span>Профиль</button>
   </div>
-  <script src="script.js"></script>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+const defaultState = {
+  coins:600, xp:0, name:"Игрок MARCANDEE",
+  inventory:[], claimed:[], events:[]
+};
+let state;
+try {
+  state = JSON.parse(localStorage.getItem("marcandee_game_v3")) || {...defaultState};
+} catch(e) { state={...defaultState}; }
+
+const gifts = [
+  {id:"rose",name:"Роза",icon:"🌹",price:80,desc:"Классический подарок"},
+  {id:"heart",name:"Сердце",icon:"💝",price:150,desc:"Особенный знак внимания"},
+  {id:"bear",name:"Мишка",icon:"🧸",price:250,desc:"Мягкий коллекционный подарок"},
+  {id:"rocket",name:"Ракета",icon:"🚀",price:450,desc:"Для самых быстрых"},
+  {id:"crown",name:"Корона",icon:"👑",price:800,desc:"Редкий предмет коллекции"},
+  {id:"diamond",name:"Алмаз",icon:"💎",price:1200,desc:"Элитный коллекционный предмет"}
+];
+const packs = [
+  {id:"basic",name:"Стартовый пак",icon:"🎁",price:200,desc:"Содержит обычный или редкий предмет"},
+  {id:"premium",name:"Премиум пак",icon:"💠",price:550,desc:"Повышенный шанс на редкость"},
+  {id:"legend",name:"Легендарный пак",icon:"🌌",price:1000,desc:"Особый набор коллекционера"}
+];
+const goods = [
+  {id:"username",name:"Редкий юзернейм",icon:"🔤",price:350,desc:"Виртуальный предмет профиля"},
+  {id:"number",name:"Номер +888",icon:"📱",price:700,desc:"Коллекционный номер"},
+  {id:"nft",name:"NFT-предмет",icon:"🖼️",price:900,desc:"Цифровой предмет симулятора"},
+  {id:"boost",name:"Буст профиля",icon:"⚡",price:500,desc:"Игровое улучшение"},
+  {id:"vpn",name:"VPN-подписка",icon:"🛡️",price:400,desc:"Виртуальная карточка услуги"}
+];
+const quests = [
+  {id:"first",name:"Первый вход",desc:"Загляни в MARCANDEE",reward:50},
+  {id:"market",name:"Исследователь",desc:"Открой раздел «Маркет»",reward:75},
+  {id:"collection",name:"Коллекционер",desc:"Добавь первый предмет в коллекцию",reward:100},
+  {id:"pack",name:"Сюрприз",desc:"Открой первый пак",reward:125}
+];
+
+function save(){
+  localStorage.setItem("marcandee_game_v3",JSON.stringify(state));
+  render();
+}
+function toast(message){
+  $("toast").textContent=message;
+  $("toast").classList.add("show");
+  setTimeout(()=>$("toast").classList.remove("show"),2100);
+}
+function eventLog(message){
+  state.events.unshift(message);
+  state.events=state.events.slice(0,5);
+}
+function go(page){
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  const target=$(page);
+  if(!target)return;
+  target.classList.add("active");
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  if(page==="market" && !state.claimed.includes("market")){
+    state.claimed.push("market");
+    eventLog("Открыт раздел Маркет");
+    save();
+  }
+  render();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function addItem(item){
+  state.inventory.push({...item,uid:Date.now()+Math.random()});
+  state.xp+=15;
+}
+function buy(item, type){
+  if(state.coins<item.price){toast("Недостаточно игровых монет");return;}
+  state.coins-=item.price;
+  addItem(item);
+  eventLog("Получен предмет: "+item.name);
+  toast("Покупка успешна: "+item.name);
+  save();
+}
+function openPack(pack){
+  if(state.coins<pack.price){toast("Недостаточно игровых монет");return;}
+  state.coins-=pack.price;
+  const pool = pack.id==="basic" ? gifts.slice(0,4) : pack.id==="premium" ? gifts.slice(1,6) : gifts.slice(3,6);
+  const prize=pool[Math.floor(Math.random()*pool.length)];
+  addItem(prize);
+  state.xp+=15;
+  eventLog("Из пака получено: "+prize.name);
+  toast("Выпало: "+prize.icon+" "+prize.name+"!");
+  save();
+}
+function claimQuest(id){
+  const q=quests.find(x=>x.id===id);
+  if(!q || state.claimed.includes(id)){toast("Задание уже выполнено");return;}
+  if(id==="collection" && state.inventory.length===0){toast("Сначала получи предмет");return;}
+  if(id==="pack" && !state.events.some(x=>x.includes("Из пака"))){toast("Сначала открой пак");return;}
+  state.claimed.push(id);
+  state.coins+=q.reward;
+  state.xp+=25;
+  eventLog("Задание выполнено: "+q.name);
+  toast("Получено "+q.reward+" ✦");
+  save();
+}
+function card(item,action,label){
+  return `<div class="item">
+    <div class="item-icon">${item.icon}</div>
+    <div class="item-info"><h3>${item.name}</h3><p>${item.desc}</p><div class="price">${item.price} ✦</div></div>
+    <button class="buy" onclick="${action}('${item.id}')">${label}</button>
+  </div>`;
+}
+function renderLists(){
+  $("giftList").innerHTML=gifts.map(x=>card(x,"buyGift","Купить")).join("");
+  $("packList").innerHTML=packs.map(x=>card(x,"buyPack","Открыть")).join("");
+  $("marketList").innerHTML=goods.map(x=>card(x,"buyGood","Купить")).join("");
+  $("questList").innerHTML=quests.map(q=>{
+    const done=state.claimed.includes(q.id);
+    const locked=(q.id==="collection" && !state.inventory.length)||(q.id==="pack" && !state.events.some(x=>x.includes("Из пака")));
+    return `<div class="quest">
+      <div class="row"><h3>${q.name}</h3><b style="color:var(--gold)">+${q.reward} ✦</b></div>
+      <p class="small">${q.desc}</p>
+      <div class="progress"><div style="width:${done?100:0}%"></div></div>
+      <button class="${done?"secondary":"buy"}" ${done||locked?"disabled":""} onclick="claimQuest('${q.id}')">${done?"Выполнено":locked?"Пока недоступно":"Забрать награду"}</button>
+    </div>`;
+  }).join("");
+}
+function buyGift(id){const x=gifts.find(i=>i.id===id);if(x)buy(x,"gift");}
+function buyGood(id){const x=goods.find(i=>i.id===id);if(x)buy(x,"good");}
+function buyPack(id){const x=packs.find(i=>i.id===id);if(x)openPack(x);}
+function render(){
+  $("coins").textContent=state.coins;
+  const level=1+Math.floor(state.xp/100);
+  $("level").textContent=level;
+  $("profileLevel").textContent=level;
+  $("profileName").textContent=state.name;
+  $("topAvatar").textContent=(state.name[0]||"M").toUpperCase();
+  $("itemCount").textContent=state.inventory.length;
+  $("recent").innerHTML=state.events.length
+    ?state.events.map(x=>`<div style="padding:8px;border-bottom:1px solid #26314a;text-align:left">✦ ${x}</div>`).join("")
+    :"Пока событий нет. Начни с первого задания!";
+  $("inventoryList").innerHTML=state.inventory.length
+    ?state.inventory.map(x=>`<div class="item"><div class="item-icon">${x.icon}</div><div class="item-info"><h3>${x.name}</h3><p>Предмет коллекции</p></div><span class="pill">Есть</span></div>`).join("")
+    :'<div class="empty"><div style="font-size:35px">🎒</div><h3>Коллекция пуста</h3><p>Покупай подарки или открывай паки.</p><button class="primary" onclick="go(\'gifts\')">К подаркам</button></div>';
+  renderLists();
+}
+function changeName(){
+  const name=prompt("Как назвать профиль?",state.name);
+  if(name && name.trim()){
+    state.name=name.trim().slice(0,24);
+    save();toast("Имя обновлено");
+  }
+}
+function resetGame(){
+  if(!confirm("Точно сбросить весь игровой прогресс?"))return;
+  state={...defaultState,inventory:[],claimed:[],events:[]};
+  save();go("home");toast("Прогресс сброшен");
+}
+if(window.Telegram && window.Telegram.WebApp){
+  window.Telegram.WebApp.ready();
+  window.Telegram.WebApp.expand();
+}
+if(!state.claimed.includes("first")){
+  state.claimed.push("first");
+  state.coins+=50;
+  eventLog("Начало игры — получено 50 ✦");
+}
+render();
+</script>
 </body>
 </html>
