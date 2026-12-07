@@ -1,0 +1,76 @@
+
+import React from "react";
+import ReactDOM from "react-dom/client";
+import App from "./App";
+import "./styles/index.css";
+
+declare global {
+  interface Window {
+    Telegram?: {
+      WebApp?: {
+        ready: () => void;
+        expand: () => void;
+        disableVerticalSwipes?: () => void;
+        enableClosingConfirmation?: () => void;
+        setHeaderColor?: (color: string) => void;
+        setBackgroundColor?: (color: string) => void;
+        HapticFeedback?: {
+          impactOccurred: (style: string) => void;
+          notificationOccurred: (type: string) => void;
+          selectionChanged: () => void;
+        };
+        BackButton?: {
+          show: () => void;
+          hide: () => void;
+          onClick: (callback: () => void) => void;
+          offClick: (callback: () => void) => void;
+        };
+        MainButton?: {
+          show: () => void;
+          hide: () => void;
+          setText: (text: string) => void;
+          onClick: (callback: () => void) => void;
+          offClick: (callback: () => void) => void;
+        };
+        themeParams?: Record<string, string>;
+        initDataUnsafe?: {
+          user?: {
+            id?: number;
+            first_name?: string;
+            last_name?: string;
+            username?: string;
+            photo_url?: string;
+          };
+        };
+        colorScheme?: "light" | "dark";
+        isExpanded?: boolean;
+        viewportHeight?: number;
+        viewportStableHeight?: number;
+        version?: string;
+        platform?: string;
+      };
+    };
+  }
+}
+
+const telegram = window.Telegram?.WebApp;
+
+if (telegram) {
+  telegram.ready();
+  telegram.expand();
+  telegram.disableVerticalSwipes?.();
+  telegram.setHeaderColor?.("#090D18");
+  telegram.setBackgroundColor?.("#090D18");
+}
+
+const rootElement = document.getElementById("root");
+
+if (!rootElement) {
+  throw new Error("Не найден корневой элемент #root");
+}
+
+ReactDOM.createRoot(rootElement).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+);
